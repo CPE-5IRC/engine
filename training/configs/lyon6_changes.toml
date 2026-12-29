@@ -1,0 +1,29 @@
+# Lyon 6e when it no longer looks like the morning its plan was made for: other hours, new habits, works.
+[scenario]
+network = "../../simulation/districts/lyon6/network.json"
+demand = "../../simulation/districts/lyon6/demand.json"
+variation = 0.2
+demand_range = [0.5, 1.0]
+
+[scenario.reward]
+# A junction also pays for its neighbours and for the whole city, or it empties itself onto the others.
+neighbours = 0.5
+city = 5.0
+
+[scenario.situations]
+starts = [0.0, 3600.0, 7200.0] # 8 am, noon and 6 pm
+drift = 0.4
+closure = 0.3
+
+[ppo] # the policy that learns from nothing, with the same days, objective and budget
+level = "informed" # needs --plan
+cities = 64
+iterations = 300
+epochs = 3
+learning_rate = 1e-3
+final_rate = 0.0
+gamma = 0.99
+
+[guided]
+iterations = 300
+trust = 0.02

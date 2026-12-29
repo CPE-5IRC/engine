@@ -1,0 +1,9 @@
+# Step 2 of the roadmap: six junctions, one shared policy, no communication.
+[scenario]
+grid = { rows = 2, cols = 3, lanes = 2, protected_left = true, spacing = 180.0 }
+vehicles = [250.0, 400.0, 500.0, 300.0]
+walkers = 100.0
+
+[ppo]
+cities = 16
+iterations = 150

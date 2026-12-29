@@ -1,0 +1,47 @@
+[project]
+name = "tempo-training"
+version = "0.1.0"
+description = "Training and evaluation of TEMPO controllers. No service depends on it."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["tempo-engine", "tempo-sim", "numpy>=2", "torch>=2.5"]
+
+[project.scripts]
+tempo-train = "tempo_training.train:main"
+tempo-evaluate = "tempo_training.evaluate:main"
+tempo-assess = "tempo_training.assess:main"
+tempo-guide = "tempo_training.guided:main"
+tempo-tune = "tempo_training.tune:main"
+tempo-optimise = "tempo_training.optimise:main"
+tempo-replay = "tempo_training.replay:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.8"]
+
+[tool.uv.sources]
+tempo-engine = { path = "..", editable = true }
+# Expects the simulation repository next to engine. To be replaced by a git tag once it is released.
+tempo-sim = { path = "../../simulation", editable = true }
+# PyPI has no GPU build of torch for Windows.
+torch = { index = "pytorch-cuda", marker = "sys_platform == 'win32'" }
+
+[[tool.uv.index]]
+name = "pytorch-cuda"
+url = "https://download.pytorch.org/whl/cu132"
+explicit = true
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tempo_training"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

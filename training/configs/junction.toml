@@ -1,0 +1,9 @@
+# Step 1 of the roadmap: one junction, protected left turns.
+[scenario]
+grid = { rows = 1, cols = 1, lanes = 2, protected_left = true }
+vehicles = [300.0, 450.0, 550.0, 350.0]
+walkers = 100.0
+
+[ppo]
+cities = 32
+iterations = 400
