@@ -1,0 +1,10 @@
+# Lyon 6e at the morning peak. Build the district first, see the README of the simulation.
+[scenario]
+network = "../../simulation/districts/lyon6/network.json"
+demand = "../../simulation/districts/lyon6/demand.json"
+variation = 0.2
+demand_range = [0.5, 1.0]
+
+[ppo]
+cities = 16
+iterations = 200

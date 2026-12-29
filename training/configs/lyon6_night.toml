@@ -1,0 +1,6 @@
+# Lyon 6e with little traffic: do lights that rest in red slow drivers down, and what does it cost?
+[scenario]
+network = "../../simulation/districts/lyon6/network.json"
+demand = "../../simulation/districts/lyon6/demand.json"
+variation = 0.2
+rest = true
