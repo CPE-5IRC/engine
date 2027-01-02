@@ -1,0 +1,11 @@
+# Local MLflow environment and historical results
+/training/.venv/
+/training/mlruns/
+/training/runs/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+.env
+.env.*
+!.env.example

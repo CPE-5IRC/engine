@@ -1,0 +1,179 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tempo · Une journée en ville</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a141e;color:#eef6fa;font:14px/1.45 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums;display:grid;grid-template-rows:auto 1fr auto;height:100dvh;overflow:hidden;--mint:#61ecc8;--line:#243544;--muted:#9db1c4}
+header,footer,.row,nav,.legend{display:flex;align-items:center;gap:8px}header{padding:12px 20px;justify-content:space-between;border-bottom:1px solid var(--line)}.brand{font-size:21px;letter-spacing:-.7px;font-weight:700}.brand i{display:inline-block;width:10px;height:20px;vertical-align:-2px;border-radius:4px;background:var(--mint);margin:0 12px 0 6px;transform:skew(-22deg);box-shadow:-6px 6px 0 -2px #349c90}small,.sub{color:var(--muted);font-size:12px}.brand small{font-weight:400;letter-spacing:0;border-left:1px solid var(--line);margin-left:14px;padding-left:14px}button,select{cursor:pointer;border:1px solid #33495b;border-radius:7px;background:#152536;color:inherit;padding:8px 12px;font:600 13px "Segoe UI",sans-serif}button:hover,select:hover{border-color:var(--mint)}button.on,#play{background:var(--mint);color:#082122;border-color:transparent}main{display:grid;grid-template-columns:278px 1fr;min-height:0}aside{overflow:auto;border-right:1px solid var(--line);background:#0d1925}section{padding:15px 19px;border-bottom:1px solid var(--line)}h2{font-size:11px;letter-spacing:1.55px;color:var(--muted);margin:0 0 10px;text-transform:uppercase}strong{font-size:25px;line-height:1.2;letter-spacing:-.7px}b{font-weight:600}.row{justify-content:space-between;margin:6px 0}.mint{color:var(--mint)}.gold{color:#ffbf69}#pick{padding:4px 9px;width:98px}#area{position:relative;min-width:0;min-height:0;overflow:hidden}canvas{display:block;width:100%;height:100%;touch-action:none}#map{cursor:grab}#map:active{cursor:grabbing}nav,.legend,#tags,#load{position:absolute}nav{top:14px;left:15px;flex-wrap:wrap;right:12px;gap:5px}nav button,.legend,#load,#tags span{background:#0a1623ed;border:1px solid #354558;box-shadow:0 2px 6px #0002}nav button{padding:7px 10px}#tags{display:flex;width:100%;top:61px;pointer-events:none;justify-content:space-around}#tags span{padding:4px 12px;border-radius:14px;font-size:12px}.legend{bottom:12px;left:14px;padding:7px 12px;border-radius:8px;font-size:12px;pointer-events:none;flex-wrap:wrap}.legend i{width:9px;height:9px;border-radius:50%}#load{top:45%;left:50%;transform:translate(-50%,-50%);padding:10px 15px;border-radius:8px}footer{border-top:1px solid var(--line);padding:10px 20px;gap:15px}#play{min-width:86px}#clock{font-size:24px;line-height:1.1}#plot{flex:1;height:78px;cursor:crosshair;min-width:60px}#plot canvas{outline-offset:3px}#phase{font-weight:600}#decision{font-size:13px;min-height:20px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:right;padding:4px 0}td:first-child,th:first-child{text-align:left}th{font-weight:500;color:var(--muted)}td:nth-child(2){color:var(--mint)}#phone{display:none}
+@media(max-width:850px){main{grid-template-columns:1fr}#phone{display:block}aside{position:absolute;z-index:3;max-height:calc(100dvh - 138px);display:none;width:270px;box-shadow:0 0 20px #0008}aside.open{display:block}.brand small{display:none}header,footer{padding:8px;gap:5px}button,select,nav button{font-size:12px;padding:6px 8px}nav{left:8px;top:8px;right:4px}.legend{font-size:10px;left:6px;bottom:6px;gap:5px;padding:5px}#play{min-width:50px}#clock{font-size:18px}#plot{height:64px}footer .sub{font-size:10px}#tags{top:78px}.brand{font-size:17px}#start{display:none}}
+@media(max-width:530px){header .row{gap:3px}header button{padding:6px 5px}.brand i{display:none}#tags span{font-size:10px;padding:5px}footer{flex-wrap:wrap}#plot{order:-1;flex-basis:100%}footer{justify-content:space-between}aside{max-height:calc(100dvh - 182px)}footer .sub{display:inline;margin-left:6px}nav button{padding:6px 6px}}
+</style></head>
+<body><header><div class="brand"><i></i>Tempo<small>Une journée en ville · SUMO</small></div>
+<div class="row"><button id="phone">Infos</button><button id="gat" class="on">PPO</button><button id="ref">Réactif</button><button id="both">Comparer</button></div></header>
+<main><aside id="panel">
+<section><h2 id="title">__LABEL__</h2><div class="row"><div><strong id="cars"></strong><br><small>voitures</small></div><div><strong class="gold" id="slow"></strong><br><small>≤ 5 km/h</small></div><div><strong id="people"></strong><br><small>piétons</small></div></div><div id="more" class="sub"></div></section>
+<section><div class="row"><b>Carrefour</b><select id="pick" aria-label="Carrefour"></select></div><div class="row"><span id="phase"></span><span id="age" class="sub"></span></div><div id="decision"></div><small id="call"></small></section>
+<section><h2>Dégagements prolongés</h2><select id="alerts" style="width:100%" aria-label="Aller à une alerte"></select><div class="sub">60 s au-delà du délai prévu · maintien du rouge tant que la zone est occupée.</div><button id="incident" style="margin-top:7px">Voir c2r7 à 8 h 24</button></section>
+<section><h2>Bilan de la journée</h2><div class="row"><strong class="mint" id="gain"></strong><small>attente auto</small></div><table id="stats"></table><div class="sub" style="margin-top:8px">Moyennes par trajet en secondes. CO₂ simulé sur le réseau.</div></section>
+<section><h2>Scénario synthétique</h2><div id="scope"></div><p class="sub">GPS 50 % · Gain minimal de 15 s<br>24 h ramenées à 80 min de trafic, puis évacuation du réseau.</p><div class="sub">Molette pour zoomer, glisser pour déplacer. Cliquez sur un feu pour voir ses décisions.</div></section>
+</aside>
+<div id="area"><canvas id="map"></canvas><nav><button id="city">Ville entière</button><button id="center">Centre</button><button id="ring">Échangeur</button><button id="jam">Zone chargée</button><button id="plus">＋</button><button id="minus">−</button></nav>
+<div id="tags"></div><div id="load">Chargement de la journée…</div>
+<div class="legend"><i style="background:#64b7ff"></i>En mouvement <i style="background:#ffbb56"></i>≤ 5 km/h <i style="background:#fa9ff8"></i>Piéton <i style="background:#61ecc8"></i>Feu ouvert <i style="background:#fc6679"></i>Rouge</div></div></main>
+<footer><button id="play">Pause</button><button id="start" title="Début de journée">↺</button><div><b id="clock">12 h 00</b><div class="sub" id="time">Heure du scénario</div></div>
+<div id="plot"><canvas id="graph" tabindex="0" role="slider" aria-label="Heure du scénario et départs prévus par quart d’heure"></canvas></div>
+<button id="peak">Pic</button><select id="speed" aria-label="Vitesse de lecture"><option value=".5">×0,5</option><option value="1">×1</option><option value="2">×2</option><option value="4" selected>×4</option><option value="8">×8</option><option value="16">×16</option><option value="32">×32</option><option value="64">×64</option></select></footer>
+<script>
+const $=id=>document.getElementById(id),cv=$('map'),c=cv.getContext('2d'),graph=$('graph'),g=graph.getContext('2d'),map=__MAP__,D=__DATA__;
+const nodes=Object.keys(map.lights),lights=Object.values(map.lights),roads=Object.values(map.lanes),day=D.day,end=Math.max(D.gat.series.length,D.ref.series.length)-1;
+const fmt=n=>n==null?"—":n.toLocaleString('fr-FR',{maximumFractionDigits:2}), A=D.gat.stats,B=D.ref.stats,rate=100*(A.vehicles/B.vehicles-1);
+$('gain').textContent=(rate>0?'+':'')+fmt(rate)+' %';
+$('stats').innerHTML='<tr><th>Mesure</th><th>PPO</th><th>Réactif</th></tr>'+[['Auto',A.vehicles,B.vehicles],['Piéton',A.pedestrians,B.pedestrians],['Max. piéton',A.maximum,B.maximum],['CO₂ (t)',A.kg/1000,B.kg/1000]].map(([k,a,b])=>'<tr><td>'+k+'</td><td>'+fmt(a)+'</td><td>'+fmt(b)+'</td></tr>').join('');
+$('scope').innerHTML=nodes.length+' carrefours à feux · 5 échangeurs<br>'+fmt(A.cars)+' voitures · '+fmt(A.people)+' piétons';
+if(A.invalid||B.invalid){
+ $('gain').textContent='Saturation';$('gain').style.fontSize='19px';$('gain').style.color='#ffbb56';
+ $('gain').nextElementSibling.textContent='';$('stats').textContent='Trajets auto inachevés : PPO '+fmt(D.gat.unfinished)+' · Réactif '+fmt(D.ref.unfinished);
+ $('stats').nextElementSibling.textContent='Simulation incomplète. Les moyennes finales ne sont pas comparables.';
+}
+const bins=Array(96).fill(0);for(let t of D.departures.vehicle)bins[Math.floor(t/day*96)]++;
+const cached=new Map(),pending=new Map();
+function read(a,k){
+ const id=a+k;if(k>=D[a].chunks.length||cached.has(id)||pending.has(id))return;
+ let bytes=Uint8Array.from(atob(D[a].chunks[k]),x=>x.charCodeAt(0));
+ let job=new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json().then(fr=>{
+ const active=new Map();
+ for(const row of fr){for(const v of row[3])active.delete(v);for(const v of row[0])active.set(v[0],v);row[0]=Array.from(active.values())}
+ cached.set(id,fr);pending.delete(id);while(cached.size>12)cached.delete(cached.keys().next().value)
+ }).catch(e=>{$('load').textContent=String(e);console.error(e)});pending.set(id,job)
+}
+let mode='gat',W,H,z,X,Y,sel=Math.max(0,nodes.indexOf('c6r4')),t=day===300?150:A.invalid?3200:2460,run=true,prev=0,dirty=true,drag=null,dpr,view=day===300?'city':'center',last='',sides=['gat'];
+const pw=()=>W/sides.length,clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
+function go(kind){view=kind;const w=pw();if(kind==='city'){const pts=roads.flatMap(r=>r[1]),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),l=Math.min(...xs),r=Math.max(...xs),b=Math.min(...ys),u=Math.max(...ys);X=(l+r)/2;Y=(b+u)/2;z=Math.min((w-20)/(r-l),(H-90)/(u-b))}
+ if(kind==='center'){X=1270;Y=1650;z=Math.min(w/1650,H/1250)}
+ if(kind==='ring'){X=1282;Y=2580;z=Math.min(w/630,H/490);sel=nodes.indexOf('n2')}
+ $('pick').value=nodes[sel];dirty=true}
+function resize(){dpr=Math.min(devicePixelRatio,2);W=cv.clientWidth;H=cv.clientHeight;
+ for(const el of [cv,graph]){el.width=el.clientWidth*dpr;el.height=el.clientHeight*dpr;el.getContext('2d').setTransform(dpr,0,0,dpr,0,0)}
+ go(view);dirty=true}
+function choose(i){sel=i;[X,Y]=lights[i][0];z=Math.min(pw()/145,H/110);$('pick').value=nodes[i];view='free';dirty=true}
+for(let n of nodes.slice().sort((a,b)=>a.localeCompare(b,'fr',{numeric:true})))$('pick').add(new Option(n,n));
+$('pick').onchange=e=>choose(nodes.indexOf(e.target.value));
+for(let id of ['city','center','ring'])$(id).onclick=()=>go(id);
+$('phone').onclick=()=>$('panel').classList.toggle('open');
+for(let id of ['gat','ref','both'])$(id).onclick=()=>{
+ mode=id;sides=id==='both'?['gat','ref']:[id];for(let x of ['gat','ref','both'])$(x).classList.toggle('on',x===id);
+ $('title').textContent=mode==='ref'?'Réactif':'__LABEL__';go(view);last='';dirty=true
+};
+function zoom(f,x=pw()/2,y=H/2){let old=z;z=clamp(z*f,.03,14);X+=(x-pw()/2)*(1/old-1/z);Y-=(y-H/2)*(1/old-1/z);dirty=true;view='free'}
+$('plus').onclick=()=>zoom(1.6);$('minus').onclick=()=>zoom(1/1.6);
+cv.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.offsetX%pw(),e.offsetY)};
+cv.onpointerdown=e=>{drag=[e.offsetX,e.offsetY,X,Y];cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!drag)return;X=drag[2]-(e.offsetX-drag[0])/z;Y=drag[3]+(e.offsetY-drag[1])/z;dirty=true;view='free'};
+cv.onpointerup=e=>{if(drag&&Math.hypot(e.offsetX-drag[0],e.offsetY-drag[1])<5){
+ let best=32,key;lights.forEach(([p],i)=>{let [x,y]=point(p),d=Math.hypot(x-e.offsetX%pw(),y-e.offsetY);if(d<best){key=i;best=d}});if(key!=null)choose(key)}drag=null};
+cv.onpointercancel=()=>drag=null;
+const point=([x,y])=>[pw()/2+(x-X)*z,H/2-(y-Y)*z],base=document.createElement('canvas');
+function streets(){
+ base.width=Math.ceil(pw()*dpr);base.height=H*dpr;let b=base.getContext('2d');b.scale(dpr,dpr);b.fillStyle='#101f2b';b.fillRect(0,0,pw(),H);
+ for(const [kind,color,width] of [[1,'#324654',2.2],[0,'#506370',3.65],[3,'#304454',3.5],[0,'#293d4d',3.14],[2,'#9bafbf',2.6]]){
+ if(kind===2&&z<.7)continue;b.beginPath();b.lineCap=kind===2?'butt':'round';b.setLineDash(kind===2?[.48*z,.46*z]:[]);
+ for(const [k,ps] of roads){if(k!==kind)continue;b.moveTo(...point(ps[0]));for(let j=1;j<ps.length;j++)b.lineTo(...point(ps[j]))}
+ b.strokeStyle=color;b.lineWidth=Math.max(kind===0?1.15:.5,width*z);b.stroke()}
+ dirty=false
+}
+</script>
+<script>
+const lamp={r:'#ff6276',y:'#ffbf52',G:'#54e4b7',g:'#54e4b7'},empty=[[],[],[]];
+const laneLights=lights.map(([,links])=>{let m=new Map();for(let [j,l] of links){if(!m.has(l))m.set(l,[]);m.get(l).push(j)}return [...m]});
+function dot(x,y,r,fill){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=fill;c.fill();if(r>2.7){c.lineWidth=Math.min(1.5,.25*r);c.strokeStyle='#101d29';c.stroke()}}
+function draw(a,f1,f2,f){
+ c.drawImage(base,0,0,pw(),H);
+ for(let k=0;k<2;k++){
+ let next=new Map(f2[k].map(v=>[v[0],v]));
+ for(let v of f1[k]){
+ let u=next.get(v[0])||v,x=pw()/2+(v[1]+(u[1]-v[1])*f-X)*z,y=H/2-(v[2]+(u[2]-v[2])*f-Y)*z;
+ if(x<-55||x>pw()+55||y<-55||y>H+55)continue;
+ if(k){dot(x,y,Math.max(1.9,z*.5),'#ff9bdf');continue}
+ let s=Math.max(.94,z);c.save();c.translate(x,y);c.rotate((v[3]+((u[3]-v[3]+540)%360-180)*f)*Math.PI/180);c.scale(s,s);
+ c.fillStyle=v[4]?'#ffbb56':'#64b7ff';
+ if(z<1.6)c.fillRect(-1.15,0,2.3,4.2);else{c.beginPath();c.roundRect(-.94,0,1.88,4.3,.42);c.fill();c.fillStyle='#182a3e';c.fillRect(-.72,.92,1.44,.78);c.fillRect(-.71,3.04,1.42,.52);c.fillStyle='#f6fbff';c.fillRect(-.7,.1,1.4,.15)}
+ c.restore()
+ }}
+ for(let i=0;i<lights.length&&f1[2].length;i++){
+ let [x,y]=point(lights[i][0]),[state,phase,age]=f1[2][i];
+ if(x< -100||x>pw()+100||y< -100||y>H+100)continue;
+ if(i===sel||phase==='clearance'&&age>60){c.strokeStyle=i===sel?'#65f2cf':'#f3636e';c.lineWidth=1.6;c.beginPath();c.arc(x,y,Math.max(10,14*z),0,Math.PI*2);c.stroke()}
+ if(z<1.15){dot(x,y,clamp(4*z,1.65,3.5),/[gG]/.test(state)?lamp.G:state.includes('y')?lamp.y:lamp.r);continue}
+ for(const [lane,idx] of laneLights[i]){
+ let [kind,ps]=map.lanes[lane],p=point(ps.at(-1)),q=point(ps.at(-2)),angle=Math.atan2(p[1]-q[1],p[0]-q[0]),colors=idx.map(j=>state[j]);
+ if(kind===2){for(let pos of [p,q])dot(...pos,Math.max(1.6,z*.43),lamp[colors[0]]||lamp.r);continue}
+ if(z<4)colors=[colors.find(v=>/g/i.test(v))||colors.find(v=>v==='y')||'r'];
+ colors.forEach((v,j)=>{let o=(j-(colors.length-1)/2)*z*.92;dot(p[0]+Math.cos(angle)*z*.7-Math.sin(angle)*o,p[1]+Math.sin(angle)*z*.7+Math.cos(angle)*o,Math.max(1.7,z*.4),lamp[v]||lamp.r)})
+ }}
+}
+function info(a,frame){
+ const [cars,slow,people]=D[a].series[Math.floor(t)]||[0,0,0];$('cars').textContent=fmt(cars);$('slow').textContent=fmt(slow);$('people').textContent=fmt(people);
+ const row=frame[2][sel],ped=lights[sel][2];
+ $('more').textContent=mode==='ref'?'Contrôleur à la demande':'Graine __TRAINING__ épisodes';
+ if(!row){$('phase').textContent='Trafic écoulé';for(const k of ['age','decision','call'])$(k).textContent='';return}
+ let [state,m,age,act,wait]=row;
+ let open=lights[sel][1].filter(([j])=>/g/i.test(state[j])).map(([,l])=>map.lanes[l][0]);
+ $('phase').textContent=m==='green'?(open.includes(2)?(open.includes(0)?'Vert partagé':'Vert piéton'):'Vert auto'):({rest:'Rouge au repos',yellow:'Orange',clearance:'Dégagement'})[m];
+ $('phase').style.color=m==='green'?lamp.G:m==='yellow'?lamp.y:'#ff96a1';
+ $('age').textContent=age+' s';
+ $('decision').textContent=act==null?'Entre deux décisions':act===-1?'Maintenir la phase':act===-2?'Retour au rouge':ped[act]?'Servir les piétons':'Demande auto · groupe '+(act+1);
+ $('call').textContent='Appel piéton en attente · '+wait+' s'
+}
+const clock=v=>{if(day===300)return Math.floor(v)+' s';if(v>=day)return '24 h +';let h=Math.floor(v*1440/day);return [Math.floor(h/60),h%60].map(x=>String(x).padStart(2,'0')).join(' h ')};
+const alerts=sides=>sides.flatMap(a=>D[a].alerts.map(e=>({...e,a}))).sort((a,b)=>a.detected_s-b.detected_s);
+const events=alerts(['gat','ref']);
+$('alerts').add(new Option(events.length+' alerte(s) · deux contrôleurs',''));
+events.forEach(({a,signal,detected_s},i)=>$('alerts').add(new Option((a==='gat'?'PPO':'Réactif')+' · '+signal+' · '+(detected_s>=day?'fin + '+(detected_s-day)+' s':clock(detected_s)),i)));
+function jump(a,k,time){$(a).click();choose(nodes.indexOf(k));t=time;run=false;$('panel').classList.remove('open')}
+$('incident').onclick=()=>jump('gat','c2r7',1680);
+$('alerts').onchange=e=>{if(e.target.value==='')return;let ev=events[+e.target.value];jump(ev.a,ev.signal,ev.detected_s);e.target.value=''};
+function chart(){
+ let w=graph.clientWidth,h=graph.clientHeight,x=v=>6+v/end*(w-12),max=Math.max(...bins);g.clearRect(0,0,w,h);
+ g.fillStyle='#a5bdce';g.font='11px Segoe UI';g.fillText('Départs auto / 15 min',5,11);
+ for(let i=0;i<96;i++){
+ let b=bins[i]/max*(h-30);g.fillStyle=i*day/96<=t?'#48bfad':'#3b5f74';g.fillRect(x(i*day/96),h-16-b,Math.max(1,x(day/96)-7),b)}
+ g.fillStyle='#203241';g.fillRect(x(day),15,x(end)-x(day),h-30);
+ g.fillStyle='#a9bbcc';g.textAlign='center';let step=w<450?6:3;for(let i=0;i<=24;i+=step)g.fillText(day===300?Math.round(i*day/24)+'s':i+'h',clamp(x(i*day/24),9,w-10),h-2);if(x(end)-x(day)>78)g.fillText('Évacuation',(x(day)+x(end))/2,h/2);
+ g.textAlign='left';g.fillStyle='#fff';g.fillRect(x(t)-1,13,2,h-27);graph.setAttribute('aria-valuenow',Math.floor(t))
+}
+function scrub(e){t=clamp((e.offsetX-6)/(graph.clientWidth-12)*end,0,end);run=false}
+graph.onpointerdown=e=>{graph.setPointerCapture(e.pointerId);scrub(e)};graph.onpointermove=e=>{if(graph.hasPointerCapture(e.pointerId))scrub(e)};
+graph.setAttribute('aria-valuemax',end);
+$('play').onclick=()=>{if(t>=end)t=0;run=!run};$('start').onclick=()=>{t=0;run=true;go('city')};
+$('peak').onclick=()=>{t=day*13/24;run=false;go(day===300?'city':'center')};
+let findJam=false;
+$('jam').onclick=()=>{findJam=true;run=false;last=''};
+function densest(cars){
+ let count=lights.map(()=>0);
+ for(let v of cars)if(v[4])lights.forEach(([[x,y]],i)=>{if((x-v[1])**2+(y-v[2])**2<95**2)count[i]++});
+ if(Math.max(...count)>0){choose(count.indexOf(Math.max(...count)));z=Math.min(pw()/350,H/285)}
+}
+document.onkeydown=e=>{if(['SELECT','BUTTON'].includes(e.target.tagName))return;if(e.code==='Space'){e.preventDefault();$('play').click()}if(e.key==='ArrowRight'||e.key==='ArrowLeft'){run=false;t=clamp(t+(e.key==='ArrowRight'?1:-1),0,end)}};
+function tick(now){
+ const dt=prev?Math.min(.1,(now-prev)/1000):0;prev=now;
+ let i=Math.floor(t),k=Math.floor(i/50),j=i%50;
+ const frames=[];
+ for(let a of sides){
+ if(i>=D[a].series.length-1&&!D[a].stats.invalid){frames.push([empty,empty]);continue}
+ read(a,k);read(a,k+1);
+ let one=cached.get(a+k)?.[j],two=i===end?one:j===49?cached.get(a+(k+1))?.[0]:cached.get(a+k)?.[j+1];
+ if(!one||!two){$('load').hidden=false;requestAnimationFrame(tick);return}
+ frames.push([one,two])}
+ $('load').hidden=true;
+ if(findJam){densest(frames[0][0][0]);findJam=false}
+ let sig=[t,mode,run,sel].join();
+ if(dirty||last!==sig){
+ last=sig;if(dirty)streets();
+ for(let h=0;h<sides.length;h++){c.save();c.translate(pw()*h,0);c.beginPath();c.rect(0,0,pw(),H);c.clip();draw(sides[h],...frames[h],t-i);c.restore()}
+ if(sides.length===2){c.fillStyle='#7590a3';c.fillRect(pw()-1,0,2,H)}
+ $('tags').innerHTML=sides.length===2?sides.map(a=>'<span>'+(a==='gat'?'PPO':'Réactif')+' · '+fmt(D[a].series[i]?.[1]||0)+' au ralenti</span>').join(''):'';
+ info(sides[0],frames[0][0]);chart();$('clock').textContent=clock(t);$('time').textContent=t<day?'Heure du scénario':Math.floor(t-day)+' s de vidange';
+ $('play').textContent=run?'Pause':'Lecture'}
+ if(run&&!document.hidden){t=Math.min(end,t+dt*Number($('speed').value));if(t>=end)run=false}
+ requestAnimationFrame(tick)
+}
+window.onresize=resize;resize();requestAnimationFrame(tick);
+</script></body></html>
